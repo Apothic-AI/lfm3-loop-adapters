@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "note": "Digests the deploy path verifies. source_fp8.sha256 is the value recorded in docs/experiments/spike-G0.md; the HF revision is the commit recorded in the local HF download cache metadata for model.safetensors (f0162b5d...), so the pull is pinned rather than moving. local_bf16.sha256 was computed here on 2026-12-06 from .artifacts/bf16/model.safetensors (3,457,635,448 B) and is the reference for a dequantised copy on the box.",
+  "source_fp8": {
+    "repo": "LiquidAI/LFM3-1.7B-FP8",
+    "revision": "f0162b5df9378e83082836efbf142bd7b95db443",
+    "file": "model.safetensors",
+    "path": "/workspace/Models/llm/LiquidAI/LFM3-1.7B-FP8/model.safetensors",
+    "bytes": 2209995936,
+    "sha256": "9cb2a2341b4fcd625978a9f7bac4e02f86a7ac75d7f07345eff95fe02bf3b2cc"
+  },
+  "local_bf16": {
+    "derived_from": "source_fp8",
+    "file": "model.safetensors",
+    "path": "/workspace/.herdr/worktrees/lfm3/ft-loop-spike/.artifacts/bf16/model.safetensors",
+    "bytes": 3457635448,
+    "sha256": "03529f70463556708b19fd935bdbbf043e41bd4a6d2993df5006071c1ec46a46",
+    "derivation": "scripts/dequant_fp8_to_bf16.py; 116 tensors dequantised, 170 copied; block 128x128 E4M3"
+  }
+}

@@ -1,0 +1,18 @@
+# Pinned deploy stack for the Vast RTX 4090 arms (prep stream B, bead swarm-a5w9.9.2).
+# Every version below was read out of the working local venv
+# (/workspace/Code/lfm3/.venv, Python 3.12.12) on 2026-12-06, not copied from a
+# vendor table. Verify with: deploy/install.sh --verify-only
+#
+# torch is a +cu130 local-version wheel and must come from the cu130 index;
+# install.sh splits it out for that reason (see its comment).
+torch==2.14.1+cu130
+transformers==5.19.0
+flashinfer-python==0.7.2
+# --- pinned transitives the trainer/parity path actually imports ---
+tokenizers==0.23.2
+safetensors==0.8.0
+numpy==2.3.5
+huggingface-hub==1.33.0
+hf-xet==1.8.0
+compressed-tensors==0.18.0
+einops==0.8.2

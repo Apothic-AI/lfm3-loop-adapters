@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lfm3.local/deploy/events.schema.json",
+  "title": "LFM3 run event",
+  "description": "One JSON object per line in events.jsonl. Written by deploy/events.py; read by deploy/watch.py. Extra keys are permitted so a run can add diagnostics without breaking readers, but the eight required keys are always present (null when a value does not apply to that event).",
+  "type": "object",
+  "required": ["ts", "step", "loss", "lr", "tok_s", "vram_peak_mib", "grad_norm", "event"],
+  "properties": {
+    "ts": { "type": "string", "format": "date-time", "description": "UTC ISO-8601, second resolution" },
+    "step": { "type": "integer", "minimum": 0 },
+    "loss": { "type": ["number", "null"], "description": "training loss for this step; null for events that are not a step" },
+    "lr": { "type": ["number", "null"], "minimum": 0 },
+    "tok_s": { "type": ["number", "null"], "minimum": 0, "description": "tokens/second measured over the reporting window, not a running average" },
+    "vram_peak_mib": { "type": ["integer", "null"], "minimum": 0, "description": "torch.cuda.max_memory_allocated() in MiB at write time" },
+    "grad_norm": { "type": ["number", "null"], "minimum": 0 },
+    "event": { "enum": ["start", "step", "ckpt", "gate", "heartbeat", "end", "abort"] },
+    "tokens": { "type": ["integer", "null"], "description": "cumulative tokens consumed" },
+    "budget_tokens": { "type": ["integer", "null"], "description": "hard ceiling; the trainer must stop at this" },
+    "note": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}
