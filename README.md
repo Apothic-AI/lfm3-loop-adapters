@@ -19,7 +19,12 @@
 > Seven of the eight adapter runs are statistically indistinguishable from it. One is significantly
 > worse *and does not replicate across its own two seeds*.
 >
-> The honest one-liner: **training loop adapters bought parity at best, and instability at worst.**
+> **And the loop itself does not help either.** Measured directly against the unlooped model at the
+> same width (n = 661), the training-free looped model is significantly **worse**: −1.21 pp, 95% CI
+> [−2.27, −0.30], p = 0.0386, one-directional.
+>
+> The honest one-liner: **the loop costs about 1.2 pp, and none of the four adapter arms recovers it.**
+> Training bought parity at best, and instability at worst.
 
 A secondary result is worth as much as the headline, and it is about **measurement** rather than
 models: roughly **a quarter of all items returned an empty answer** because the 4,096-token budget was
@@ -49,6 +54,27 @@ seeds verified to agree within 0.05%.
 ---
 
 ## Results
+
+### Does looping help? `stock` vs `a1`
+
+Same instrument, both local, batch width 4. This is a separate question from the arm comparisons and
+is deliberately not folded into the headline.
+
+| | scored on intersection | pass | % |
+|---|---|---|---|
+| `stock` (unlooped) | 661 | **591** | **89.4** |
+| `a1` (looped) | 661 | 583 | 88.2 |
+
+| comparison | b | c | Δ | 95% CI | exact McNemar |
+|---|---|---|---|---|---|
+| `a1` vs `stock` | **2** | **10** | **−1.21 pp** | **[−2.27, −0.30]** | **p = 0.0386** |
+
+One-directional: on items both models finished, the looped model fails 10 that the unlooped model
+passes and passes only 2 that it fails. The interval excludes zero.
+
+**Caveat that runs in the result's favour:** `a1` censors more than `stock` (334 vs 299), so the
+intersection is biased toward items the looped model *could* finish — i.e. against the observed
+result. On the full set the raw scores are 88.3% (`stock`) against 87.4% (`a1`), the same direction.
 
 ### Per-arm accuracy
 
