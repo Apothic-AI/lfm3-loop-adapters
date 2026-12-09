@@ -1,0 +1,137 @@
+{
+  "what": "vLLM vs HF top1-minus-top2 margin agreement, same items, same chunks",
+  "why_valid": "vLLM returns logprobs, HF logits; the MARGIN is comparable because log-sum-exp cancels in a difference. The ABSOLUTE logit scale is not, so no ULP-of-logits claim may be derived from this.",
+  "what_it_cannot_show": "margins are compared only up to the first token divergence; margin agreement is not logits agreement.",
+  "vllm_artifact": ".artifacts/vllm-loop28-run.json",
+  "model": "/workspace/lfm3/.artifacts/bf16-loop28",
+  "chunks": [
+    0,
+    5
+  ],
+  "max_tokens": 60,
+  "width": 4,
+  "summary": {
+    "compared": 8,
+    "token_identical": 1,
+    "diverged_early": 7,
+    "margin_max_abs": 4.749999880792757
+  },
+  "per_item": [
+    {
+      "id": "math500:test/precalculus/807.json",
+      "chunk": 0,
+      "steps_compared": 36,
+      "vllm_steps": 772,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 36,
+        "vllm": 6092,
+        "hf": 88823
+      },
+      "margin_max_abs_diff": 4.75,
+      "margin_median_abs_diff": 0.625
+    },
+    {
+      "id": "math500:test/number_theory/572.json",
+      "chunk": 0,
+      "steps_compared": 23,
+      "vllm_steps": 477,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 23,
+        "vllm": 14279,
+        "hf": 24153
+      },
+      "margin_max_abs_diff": 3.625,
+      "margin_median_abs_diff": 0.875
+    },
+    {
+      "id": "math500:test/prealgebra/1622.json",
+      "chunk": 0,
+      "steps_compared": 33,
+      "vllm_steps": 722,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 33,
+        "vllm": 20,
+        "hf": 302
+      },
+      "margin_max_abs_diff": 3.25,
+      "margin_median_abs_diff": 0.75
+    },
+    {
+      "id": "math500:test/algebra/2036.json",
+      "chunk": 0,
+      "steps_compared": 60,
+      "vllm_steps": 508,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": true,
+      "first_top1_divergence": null,
+      "margin_max_abs_diff": 3.25,
+      "margin_median_abs_diff": 0.5
+    },
+    {
+      "id": "math500:test/algebra/722.json",
+      "chunk": 5,
+      "steps_compared": 25,
+      "vllm_steps": 716,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 25,
+        "vllm": 229,
+        "hf": 22999
+      },
+      "margin_max_abs_diff": 3.0,
+      "margin_median_abs_diff": 0.625
+    },
+    {
+      "id": "math500:test/prealgebra/1247.json",
+      "chunk": 5,
+      "steps_compared": 10,
+      "vllm_steps": 430,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 10,
+        "vllm": 356,
+        "hf": 16255
+      },
+      "margin_max_abs_diff": 3.375,
+      "margin_median_abs_diff": 1.0
+    },
+    {
+      "id": "math500:test/prealgebra/1747.json",
+      "chunk": 5,
+      "steps_compared": 43,
+      "vllm_steps": 340,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 43,
+        "vllm": 5347,
+        "hf": 4341
+      },
+      "margin_max_abs_diff": 2.25,
+      "margin_median_abs_diff": 0.625
+    },
+    {
+      "id": "math500:test/geometry/456.json",
+      "chunk": 5,
+      "steps_compared": 25,
+      "vllm_steps": 960,
+      "hf_steps": 60,
+      "reached_max_tokens_without_divergence": false,
+      "first_top1_divergence": {
+        "step": 25,
+        "vllm": 342,
+        "hf": 518
+      },
+      "margin_max_abs_diff": 2.0,
+      "margin_median_abs_diff": 0.625
+    }
+  ]
+}
