@@ -298,8 +298,13 @@ The last row is the honest cost of the answer: **$5.80 of the $10.54 bought the 
   items that ran out of budget.
 - `a5`'s regression is **seed-dependent**, so it is a property of that seed, not established as a
   property of the arm.
-- **No per-step logit margins** are recorded by this harness, so engine-level equivalence is out of
-  scope for this dataset.
+- **Per-step logit margins** were measured after publication (the port's CPU replay) and the two
+  engines **diverge**: on 8 items at width 4 and 60 tokens, top-1 is identical on only 1, and 7 diverge
+  before the cap, worst top1-minus-top2 margin gap **4.75**. Only the *margin* is comparable across
+  engines (log-sum-exp cancels in a difference); the absolute logit scale is not, so no ULP-of-logits
+  claim may be derived. What survives is verdict robustness on a small n — verdicts agree 25/25 with
+  b=0, c=0 over the 25-item overlap, while generated token counts match **0 of 25**. That is answer
+  robustness, not engine equivalence, and it is why the evaluation was never moved onto the port.
 - An unexplained **7 h 05 m gap** occurred during local evaluation in which zero rows were produced,
   and the four rows that followed carried only ~2 minutes of tokens. The mechanism is
   **undetermined**; it is recorded as a defect, not a result.
