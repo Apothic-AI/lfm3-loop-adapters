@@ -3,7 +3,8 @@
 **A pre-registered experiment with a negative result.** Ten configurations, a fixed evaluation set of
 1,041 items, two batch widths, one rented A100 and one laptop GPU. Total measured spend: **$10.54**.
 
-![license](https://img.shields.io/badge/license-Apache--2.0-blue)
+![license](https://img.shields.io/badge/code-Apache--2.0-blue)
+![adapters](https://img.shields.io/badge/adapters-LFM_Open_License_v1.0-orange)
 ![result](https://img.shields.io/badge/result-negative-red)
 ![preregistered](https://img.shields.io/badge/pre--registered-yes-informational)
 ![spend](https://img.shields.io/badge/measured_spend-%2410.54-lightgrey)
@@ -344,7 +345,23 @@ deploy/                       how the evaluation box was provisioned
 
 ---
 
-## Licence
+## Licence — two licences, and they are not the same
 
-Apache-2.0. The base model weights are LiquidAI's and are **not** included here — this repository
-publishes the adapters, the evaluation set, the harness and the results.
+This repository is not uniformly licensed, and the distinction matters.
+
+| what | licence |
+|---|---|
+| our original work — harness (`scripts/`), evaluation set (`eval/`), analysis, documents | **Apache-2.0** ([LICENSE](LICENSE)) |
+| **the adapters** (`adapters/`) — Derivative Works of LFM3-1.7B | **LFM Open License v1.0** ([LFM-OPEN-LICENSE.md](LFM-OPEN-LICENSE.md)) |
+| the base model weights | **not distributed here** — obtain from Liquid AI and accept its licence |
+
+**The adapters are not Apache-2.0.** They are Derivative Works of `LiquidAI/LFM3-1.7B` and are
+distributed under the LFM Open License v1.0, of which this repository carries a copy as §4(a)
+requires. Each `adapters.pt` holds only the trained delta applied on top of the frozen base model;
+the base weights themselves are **not** redistributed. See [`adapters/README.md`](adapters/README.md)
+for the modification notice (§4(b)) and attribution (§4(c)). No endorsement by Liquid AI is implied;
+this is an independent research artefact.
+
+**If you intend commercial use, read §5 of the LFM Open License first.** It conditions Commercial Use
+on an annual-revenue threshold of **US$10,000,000** and exempts qualified non-profits for research
+purposes. That restriction travels with the Derivative Work, not with our code.
