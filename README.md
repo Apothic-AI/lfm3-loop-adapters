@@ -327,6 +327,115 @@ with a number attached.
 
 ---
 
+## Where we went wrong
+
+A negative result is only half the finding. This is the postmortem, written after the numbers were
+in, and it is deliberately unflattering. Each item is labelled **measured** (a number in this repo)
+or **judgement** (our reading, which a reader should feel free to dispute).
+
+### 1. The evaluation set was saturated, and we resolved almost nothing
+
+**Measured.** The bar scores **91.4%** (339/371) on the box intersection and `stock` scores **89.4%**
+(591/661) locally. At those levels the instrument can resolve about **2 percentage points** and no
+finer — the confidence intervals exclude improvements larger than roughly 1–2 pp, which sounds
+precise but is useless when every real effect we were looking for was smaller than that.
+
+**The consequence is the headline.** "No arm beat the bar" is true, but it is partly a statement
+about the *set*: an eval that sits near 90% has too few discriminating items left to separate a good
+adapter from a null one. **We needed a harder set before we needed more training.** That is the
+single biggest design failure in the programme.
+
+### 2. The empty-answer censoring was found late, and our primary analysis hid it
+
+**Measured.** ~26% of items are censored, and **90.3–97.7% of censored rows are EMPTY ANSWERS** —
+the whole 4,096-token budget consumed inside the reasoning block, returning no content at all. `a3`
+seed-07 lost **half its set** (519 of 1,041 scored).
+
+Three separate failures, in increasing order of seriousness:
+
+- **We found it late.** A censoring rate this high is visible in a handful of items and should have
+  been caught by the *first* smoke run, not by an analysis after the fact.
+- **`a3` losing half its set was a signal, and we treated it as a curiosity.** A configuration that
+  cannot finish half the items is telling you the budget is wrong for that configuration.
+- **The common-scored intersection actively hid the behaviour.** That denominator removes precisely
+  the items where configurations disagree about censoring — which is a *finding*, not noise. The
+  primary analysis was designed to be robust to membership drift, and it bought that robustness by
+deleting the most informative rows. The intersection must be reported **beside** the censoring
+  table, never instead of it.
+
+### 3. The per-arm training budget was too small to attribute the result to the mechanism
+
+**Judgement.** The postmortem's figure is **~20M tokens per arm**, and at that scale a null result
+does not distinguish "the mechanism does not work" from "the mechanism was never given enough signal
+to show". We can say the arms did not beat the bar. **We cannot say the adapter idea is wrong.**
+
+The correct response was to narrow the scope — pick *one* mechanism and give it a real budget —
+rather than running four mechanisms at a budget that cannot resolve any of them.
+
+### 4. The loop was a guess, and we never swept it
+
+**Measured.** The looped model is **1.21 pp WORSE** than the unlooped one (b=2, c=10, p=0.0386).
+
+**Judgement, and this is the uncomfortable one.** The layer-pass count (in the 8–11 range) was a
+guess, never a sweep. So the entire adapters programme was built on a decomposition parameter that
+nobody had validated — and the decomposition turned out to be a net negative. Every adapter in this
+repository was trained on top of a choice we did not test.
+
+### 5. Thinking-token efficiency was not a co-primary metric, and it should have been
+
+**Measured.** Thinking length *drives* the censoring: `a3` spends a mean 2,686 thinking tokens per
+item against the bar's 2,282, and censors 522 items instead of 330.
+
+**Judgement.** We treated deliberation length as a diagnostic rather than a target. Since budget
+exhaustion decides whether an item is scored at all, **thinking-token efficiency belongs beside
+accuracy as a co-primary outcome** — a change that shortens reasoning can raise the pass rate without
+making the model any smarter, and nothing in our original design would have separated those two
+effects.
+
+### 6. Operational waste — the money and the hours
+
+**Measured, from invoice lines.** Total spend **$10.54**, of which **$8.48** was evaluation rents. Seven
+of eight rents died before producing a result. The evaluation box itself was **$5.80**.
+
+**Judgement, and the postmortem's own estimate: 30–40% of that was avoidable.** Specifically:
+
+- **We rented the wrong card first.** An A100 80 GB at **$1.27/h** against a viable PCIe alternative at
+  **$0.871/h** — a 46% premium on the single largest line item, for a workload that is bandwidth-bound
+  rather than compute-bound.
+- **A seven-hour stall** produced zero rows while a live process sat at 88% CPU, and nothing alerted.
+  The mechanism is still **undetermined**.
+- **Width and cache-memory estimates were wrong twice**, once badly enough that a configuration asked
+  for more VRAM than the machine physically had (`0.95 × 6141 MiB` against 5,646 MiB free).
+- **Seven failed rents before the eighth worked.** Each failure was individually reasonable; together
+  they were a quarter of the spend.
+
+### What we did get right
+
+Worth stating plainly, because a postmortem that only lists failures teaches the wrong lesson.
+
+- **Pre-registration**, with 13 dated amendments appended and never edited in place.
+- **Paired `b`/`c` reported separately**, with an exact McNemar test and a seeded bootstrap interval —
+  never a bare delta.
+- **Two seeds per arm.** This is what caught `a5`: one seed showed a 6 pp regression, the other showed
+  nothing, and without the pair we would have published whichever seed we liked.
+- **The training-free looped model as the bar**, not `stock`. Comparing adapters against the unlooped
+  model would have produced a flattering, meaningless positive.
+- **Publishing the negative in full**, including the empty-answer finding that makes our own primary
+  analysis look weaker.
+
+### What to fix first, next time
+
+**Not more training.** In order:
+
+1. **Raise the eval difficulty** until there is resolution where the models actually sit — a set that
+   saturates at 90% cannot answer the question this programme asked.
+2. **Find the root cause of the empty answers.** ~26% of items returning nothing is a harness-level
+   defect first and a model property second, and it silently sets the denominator of everything else.
+3. **Sweep the loop**, or drop it: a decomposition parameter that is a guess should not have four
+   training runs built on top of it.
+4. **Then** and only then, train — one mechanism, with a budget large enough to distinguish "wrong"
+   from "underfed".
+
 ## Repository layout
 
 ```
